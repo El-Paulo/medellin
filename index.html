@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Herramienta de decisión personalizada (ablación vs no ablación) para Jesús Antonio Medellín Lucero</title>
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --card:#121a2a;
+      --muted:#93a4c7;
+      --text:#e7eefc;
+      --accent:#5dd6ff;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --good:#60f0a7;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(93,214,255,.12), transparent),
+                  radial-gradient(1000px 700px at 90% 10%, rgba(96,240,167,.10), transparent),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    h1{margin:0 0 6px; font-size:22px; letter-spacing:.2px}
+    .sub{color:var(--muted); font-size:13px; max-width:920px}
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 18px 26px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .wrap{grid-template-columns:1fr;}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .hd h2{margin:0; font-size:15px}
+    .badge{
+      font-size:11px;
+      padding:6px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .bd{padding:14px 16px 16px;}
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 560px){
+      .grid{grid-template-columns:1fr;}
+    }
+
+    label{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .help{
+      width:18px;height:18px;
+      border-radius:50%;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      cursor:help;
+      user-select:none;
+      font-weight:700;
+      font-size:12px;
+    }
+
+    input[type="number"], input[type="text"]{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+    }
+
+    input[type="range"]{width:100%}
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .mini{font-size:11px; color:var(--muted)}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .pill strong{font-size:18px}
+
+    .result{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    @media (max-width:560px){
+      .result{grid-template-columns:1fr;}
+    }
+
+    .kpi{
+      padding:14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+    .kpi h3{margin:0 0 8px; font-size:12px; color:var(--muted); font-weight:600}
+    .kpi .v{font-size:26px; font-weight:800; letter-spacing:.2px}
+    .kpi .v small{font-size:12px; color:var(--muted); font-weight:700}
+    .kpi .hint{margin-top:8px; font-size:12px; color:var(--muted)}
+
+    .callout{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(93,214,255,.06);
+      color: var(--text);
+      font-size:13px;
+    }
+
+    .callout.warn{background: rgba(255,204,102,.08);}
+    .callout.bad{background: rgba(255,107,107,.08);}
+    .callout.good{background: rgba(96,240,167,.08);}
+
+    .btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    button{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      cursor:pointer;
+      font-weight:700;
+    }
+    button.primary{
+      background: rgba(93,214,255,.12);
+      border-color: rgba(93,214,255,.35);
+    }
+
+    details{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.02);
+      margin-top:12px;
+    }
+    details summary{cursor:pointer; color:var(--text); font-weight:800; font-size:12px}
+    details .txt{color:var(--muted); font-size:12px; margin-top:8px}
+
+    .foot{
+      max-width:1100px;
+      margin:0 auto;
+      padding: 0 18px 26px;
+      color: var(--muted);
+      font-size:12px;
+    }
+
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    /* simple tooltip */
+    .tip{
+      position:fixed;
+      z-index:1000;
+      max-width:360px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(18,26,42,.96);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size:12px;
+      display:none;
+    }
+    .tip .t{color:var(--muted); margin-top:6px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Evaluación orientativa de riesgo‑beneficio (valor esperado)</h1>
+    <div class="sub">
+      Calcula una comparación numérica entre <b>ablación</b> y <b>no ablación</b> usando probabilidades y “utilidades” (0–100). 
+      Esto es una herramienta de apoyo para discusión clínica; no sustituye criterio médico, ni valoración por Intervencionismo, Nefrología o Endocrinología.
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Inputs -->
+    <section class="card">
+      <div class="hd">
+        <h2>Entradas (probabilidades y pesos clínicos)</h2>
+        <span class="badge">Todo editable · resultados en tiempo real</span>
+      </div>
+      <div class="bd">
+        <div class="grid">
+
+          <div>
+            <label>
+              p(C) Control duradero con ablación (0–1)
+              <span class="help" data-title="p(C): Control duradero" data-body="Estimación de la probabilidad de lograr control tumoral clínicamente relevante (p. ej., sin progresión significativa) por ≥ X meses tras ablación de todas las lesiones visibles." data-tips="Cómo estimarlo: (1) experiencia del intervencionista + literatura de control local para tamaño/localización; (2) biología tumoral: indolente vs agresiva; (3) ¿se puede tratar TODA enfermedad visible?">?</span>
+            </label>
+            <div class="row">
+              <input id="pC" type="range" min="0" max="1" step="0.01" value="0.50" />
+              <input id="pCnum" type="number" min="0" max="1" step="0.01" value="0.50" />
+            </div>
+            <div class="mini">Ejemplo: 0.50 = 50% de probabilidad.</div>
+          </div>
+
+          <div>
+            <label>
+              p(D) Falla renal grave/diálisis por ablación (0–1)
+              <span class="help" data-title="p(D): Falla renal grave" data-body="Probabilidad de un evento renal catastrófico atribuible a la intervención (p. ej., necesidad de diálisis o caída severa y sostenida de eGFR)." data-tips="Cómo estimarlo: (1) volumen de parénquima comprometido (tamaño + número + ubicación); (2) proximidad a sistema colector/vasos; (3) función renal basal y reserva; (4) comorbilidades; (5) riesgo de complicación hemorrágica/ischemia. Ideal: estimación conjunta Intervencionismo + Nefrología.">?</span>
+            </label>
+            <div class="row">
+              <input id="pD" type="range" min="0" max="1" step="0.01" value="0.10" />
+              <input id="pDnum" type="number" min="0" max="1" step="0.01" value="0.10" />
+            </div>
+            <div class="mini">Consejo: si no sabes, usa rango y prueba sensibilidad.</div>
+          </div>
+
+          <div>
+            <label>
+              p(A) Insuficiencia suprarrenal crónica por ablación (0–1)
+              <span class="help" data-title="p(A): Insuficiencia suprarrenal" data-body="Probabilidad de insuficiencia suprarrenal primaria si se abla la única suprarrenal funcional." data-tips="Cómo estimarlo: (1) ¿se trata suprarrenal completa vs parcial? (2) técnica y volumen; (3) función basal. Considera que, aunque es grave, suele ser manejable con sustitución esteroidea, educación y plan de crisis.">?</span>
+            </label>
+            <div class="row">
+              <input id="pA" type="range" min="0" max="1" step="0.01" value="0.60" />
+              <input id="pAnum" type="number" min="0" max="1" step="0.01" value="0.60" />
+            </div>
+            <div class="mini">Si no se toca suprarrenal, pon 0.</div>
+          </div>
+
+          <div>
+            <label>
+              EV(no ablación) (utilidad esperada 0–100)
+              <span class="help" data-title="EV(no ablación)" data-body="Tu estimación global del valor clínico esperado si NO se hace ablación ahora (vigilancia, sistémico, o estrategias alternativas)." data-tips="Cómo estimarlo: piensa en calidad de vida esperada, control tumoral con sistémico, probabilidad de progresión que comprometa órgano, necesidad de cambios terapéuticos y toxicidades.">?</span>
+            </label>
+            <input id="EVno" type="number" min="0" max="100" step="1" value="52" />
+            <div class="mini">Escala 0–100 (100 = mejor escenario plausible, 0 = peor).</div>
+          </div>
+
+          <div>
+            <label>
+              U_C (utilidad si hay control duradero, sin eventos catastróficos)
+              <span class="help" data-title="U_C" data-body="Valor clínico del escenario: control duradero y sin falla renal grave (ni otras catástrofes)." data-tips="Suele estar alto (70–95) si el paciente mantiene función renal y buena calidad de vida. Ajusta por comorbilidades, necesidad de sistémico residual, etc.">?</span>
+            </label>
+            <input id="UC" type="number" min="0" max="100" step="1" value="85" />
+          </div>
+
+          <div>
+            <label>
+              U_noC (utilidad si NO hay control duradero, sin eventos catastróficos)
+              <span class="help" data-title="U_noC" data-body="Valor clínico si la ablación NO logra control duradero (progresa relativamente pronto), pero sin falla renal grave inducida." data-tips="Suele ser intermedio (30–70). Depende de alternativas sistémicas, agresividad tumoral y síntomas.">?</span>
+            </label>
+            <input id="UnoC" type="number" min="0" max="100" step="1" value="50" />
+          </div>
+
+          <div>
+            <label>
+              PEN_D (penalización por falla renal grave/diálisis)
+              <span class="help" data-title="PEN_D" data-body="Cuánto ‘quita’ (en puntos de utilidad) caer en falla renal grave/diálisis. Entre más alto, más pesa ese desenlace en tu decisión." data-tips="En riñón único, suele ser muy alto (50–90) por impacto en supervivencia, calidad de vida, hospitalizaciones y limitación terapéutica.">?</span>
+            </label>
+            <input id="PEND" type="number" min="0" max="100" step="1" value="70" />
+          </div>
+
+          <div>
+            <label>
+              PEN_A (penalización por insuficiencia suprarrenal crónica)
+              <span class="help" data-title="PEN_A" data-body="Puntos que restas por vivir con insuficiencia suprarrenal (esteroides de por vida + educación + riesgo de crisis)." data-tips="Usualmente menor que PEN_D (p. ej., 5–25) porque es manejable, pero no trivial.">?</span>
+            </label>
+            <input id="PENA" type="number" min="0" max="100" step="1" value="10" />
+          </div>
+
+        </div>
+
+        <details>
+          <summary>Opcional: horizonte temporal para “control duradero”</summary>
+          <div class="txt">
+            Define aquí un horizonte X (meses) para lo que tú consideras “control duradero” (p. ej., ≥ 12 o ≥ 24 meses).
+            Este valor no entra en el cálculo, pero te obliga a estandarizar el concepto cuando discutas el caso.
+            <div style="margin-top:10px" class="row">
+              <input id="horiz" type="number" min="1" max="120" step="1" value="12" />
+              <span class="mini">meses</span>
+            </div>
+          </div>
+        </details>
+
+        <div class="btns">
+          <button class="primary" id="btnExample">Cargar ejemplo (como demo)</button>
+          <button id="btnReset">Reset a valores iniciales</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Outputs -->
+    <section class="card">
+      <div class="hd">
+        <h2>Resultados</h2>
+        <span class="badge">Modelo simplificado</span>
+      </div>
+      <div class="bd">
+
+        <div class="pill" style="margin-bottom:10px">
+          <div>
+            <div class="mini">Fórmula usada</div>
+            <div class="mono" style="font-size:12px; color:var(--muted)">
+              EV(ablación)= p(C)·U_C + (1−p(C))·U_noC − p(D)·PEN_D − p(A)·PEN_A
+            </div>
+          </div>
+        </div>
+
+        <div class="result">
+          <div class="kpi">
+            <h3>EV(ablación)</h3>
+            <div class="v" id="evA">—</div>
+            <div class="hint" id="evAh">Valor esperado (0–100). Más alto = mejor.</div>
+          </div>
+          <div class="kpi">
+            <h3>EV(no ablación)</h3>
+            <div class="v" id="evN">—</div>
+            <div class="hint">Tu valor ingresado.</div>
+          </div>
+        </div>
+
+        <div class="result">
+          <div class="kpi">
+            <h3>Diferencia</h3>
+            <div class="v" id="delta">—</div>
+            <div class="hint">EV(ablación) − EV(no ablación). Positivo favorece ablación.</div>
+          </div>
+          <div class="kpi">
+            <h3>Umbral p(D)*</h3>
+            <div class="v" id="pDstar">—</div>
+            <div class="hint">Máximo riesgo de falla renal grave para que aún convenga ablación (manteniendo lo demás fijo).</div>
+          </div>
+        </div>
+
+        <div id="recommend" class="callout">—</div>
+
+        <details>
+          <summary>Cómo leer el umbral p(D)*</summary>
+          <div class="txt">
+            Si la estimación realista de p(D) (riesgo de falla renal grave) es <b>menor</b> que p(D)*, el modelo favorece ablación.
+            Si es <b>mayor</b>, el modelo favorece no ablación (o replantear técnica/alcance para bajar p(D)).
+          </div>
+        </details>
+
+        <details>
+          <summary>Notas clínicas rápidas (orientativas)</summary>
+          <div class="txt">
+            • Este modelo asume que la <b>falla renal grave</b> domina la decisión (penalización alta).<br/>
+            • La insuficiencia suprarrenal suele ser manejable, pero no trivial: incluye educación, esteroides “stress dose” y plan de crisis.<br/>
+            • Si existe alternativa que preserve parénquima (ablación parcial, etapas, o tratar sólo lesiones con mayor amenaza), puedes recalcular con menor p(D).
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <b>Descargo:</b> herramienta orientativa para discusión de riesgo‑beneficio; no sustituye evaluación individual, consentimiento informado, ni consulta con subespecialidades.
+  </div>
+
+  <div class="tip" id="tip"><div id="tipT" style="font-weight:800"></div><div class="t" id="tipB"></div><div class="t" id="tipS" style="margin-top:8px"></div></div>
+
+  <script>
+    const els = {
+      pC: document.getElementById('pC'), pCnum: document.getElementById('pCnum'),
+      pD: document.getElementById('pD'), pDnum: document.getElementById('pDnum'),
+      pA: document.getElementById('pA'), pAnum: document.getElementById('pAnum'),
+      EVno: document.getElementById('EVno'),
+      UC: document.getElementById('UC'), UnoC: document.getElementById('UnoC'),
+      PEND: document.getElementById('PEND'), PENA: document.getElementById('PENA'),
+      evA: document.getElementById('evA'), evN: document.getElementById('evN'),
+      delta: document.getElementById('delta'), pDstar: document.getElementById('pDstar'),
+      recommend: document.getElementById('recommend'),
+      btnExample: document.getElementById('btnExample'), btnReset: document.getElementById('btnReset')
+    };
+
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const fmt = (x, d=1) => (Number.isFinite(x) ? x.toFixed(d) : '—');
+
+    const defaults = {
+      pC: 0.50, pD: 0.10, pA: 0.60,
+      EVno: 52,
+      UC: 85, UnoC: 50,
+      PEND: 70, PENA: 10
+    };
+
+    function syncPair(rangeEl, numEl){
+      rangeEl.addEventListener('input', () => { numEl.value = rangeEl.value; compute(); });
+      numEl.addEventListener('input', () => {
+        const v = clamp(parseFloat(numEl.value || '0'), parseFloat(rangeEl.min), parseFloat(rangeEl.max));
+        rangeEl.value = v;
+        numEl.value = v;
+        compute();
+      });
+    }
+
+    syncPair(els.pC, els.pCnum);
+    syncPair(els.pD, els.pDnum);
+    syncPair(els.pA, els.pAnum);
+
+    ['EVno','UC','UnoC','PEND','PENA'].forEach(id=>{
+      els[id].addEventListener('input', compute);
+    });
+
+    function getInputs(){
+      return {
+        pC: clamp(parseFloat(els.pCnum.value), 0, 1),
+        pD: clamp(parseFloat(els.pDnum.value), 0, 1),
+        pA: clamp(parseFloat(els.pAnum.value), 0, 1),
+        EVno: clamp(parseFloat(els.EVno.value), 0, 100),
+        UC: clamp(parseFloat(els.UC.value), 0, 100),
+        UnoC: clamp(parseFloat(els.UnoC.value), 0, 100),
+        PEND: clamp(parseFloat(els.PEND.value), 0, 100),
+        PENA: clamp(parseFloat(els.PENA.value), 0, 100)
+      };
+    }
+
+    function compute(){
+      const {pC,pD,pA,EVno,UC,UnoC,PEND,PENA} = getInputs();
+      // Expected value for ablation
+      const evA = (pC*UC) + ((1-pC)*UnoC) - (pD*PEND) - (pA*PENA);
+      const evN = EVno;
+      const delta = evA - evN;
+
+      // Threshold pD* where EV(ablación)=EV(no)
+      // Solve for pD: pD* = [pC*UC + (1-pC)*UnoC - pA*PENA - EVno] / PEND
+      let pDstar = NaN;
+      if (PEND > 0){
+        pDstar = ( (pC*UC) + ((1-pC)*UnoC) - (pA*PENA) - evN ) / PEND;
+      }
+      pDstar = clamp(pDstar, 0, 1);
+
+      // Render
+      els.evA.textContent = fmt(evA,1);
+      els.evN.textContent = fmt(evN,1);
+      els.delta.textContent = (delta>=0?'+':'') + fmt(delta,1);
+      els.pDstar.textContent = fmt(pDstar*100,1) + ' %';
+
+      // Recommendation text
+      const riskOk = pD <= pDstar + 1e-9;
+      let cls = 'callout';
+      let msg = '';
+      if (Math.abs(delta) < 2){
+        cls += ' warn';
+        msg = `Resultado cercano a empate. Con estos supuestos, la diferencia es pequeña (${(delta>=0?'+':'')}${fmt(delta,1)}). Aquí manda el juicio clínico y conviene afinar p(D) y p(C) con el intervencionista (y, si aplica, nefrología/endocrino).`;
+      } else if (delta > 0){
+        cls += ' good';
+        msg = `Con estos supuestos, el modelo favorece ablación (Δ=${(delta>=0?'+':'')}${fmt(delta,1)}). El umbral p(D)* es ${fmt(pDstar*100,1)}%. Si el riesgo realista de falla renal grave se mantiene por debajo de ese umbral, la decisión es coherente con tus pesos clínicos.`;
+      } else {
+        cls += ' bad';
+        msg = `Con estos supuestos, el modelo NO favorece ablación (Δ=${fmt(delta,1)}). Para que favorezca, necesitas: (a) aumentar p(C) o la ganancia UC−UnoC; y/o (b) reducir p(D) (técnica, etapas, menor volumen); y/o (c) reducir penalización renal (si clínicamente fuera razonable). Umbral p(D)*=${fmt(pDstar*100,1)}%.`;
+      }
+
+      // Add a line about current p(D)
+      const line = `p(D) actual ingresado: ${fmt(pD*100,1)}% → ${riskOk ? 'por debajo' : 'por arriba'} del umbral.`;
+
+      els.recommend.className = cls;
+      els.recommend.textContent = msg + ' ' + line;
+    }
+
+    function setAll(v){
+      els.pC.value = v.pC; els.pCnum.value = v.pC;
+      els.pD.value = v.pD; els.pDnum.value = v.pD;
+      els.pA.value = v.pA; els.pAnum.value = v.pA;
+      els.EVno.value = v.EVno;
+      els.UC.value = v.UC;
+      els.UnoC.value = v.UnoC;
+      els.PEND.value = v.PEND;
+      els.PENA.value = v.PENA;
+      compute();
+    }
+
+    els.btnReset.addEventListener('click', () => setAll(defaults));
+    els.btnExample.addEventListener('click', () => setAll({
+      pC: 0.55,
+      pD: 0.12,
+      pA: 0.70,
+      EVno: 50,
+      UC: 88,
+      UnoC: 48,
+      PEND: 75,
+      PENA: 12
+    }));
+
+    // Tooltip behavior
+    const tip = document.getElementById('tip');
+    const tipT = document.getElementById('tipT');
+    const tipB = document.getElementById('tipB');
+    const tipS = document.getElementById('tipS');
+
+    function showTip(e){
+      const t = e.currentTarget;
+      tipT.textContent = t.dataset.title || '';
+      tipB.textContent = t.dataset.body || '';
+      tipS.textContent = t.dataset.tips || '';
+      tip.style.display = 'block';
+      moveTip(e);
+    }
+
+    function moveTip(e){
+      const pad = 12;
+      const r = tip.getBoundingClientRect();
+      let x = e.clientX + 14;
+      let y = e.clientY + 14;
+      if (x + r.width + pad > window.innerWidth) x = window.innerWidth - r.width - pad;
+      if (y + r.height + pad > window.innerHeight) y = window.innerHeight - r.height - pad;
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    }
+
+    function hideTip(){ tip.style.display = 'none'; }
+
+    document.querySelectorAll('.help').forEach(h=>{
+      h.addEventListener('mouseenter', showTip);
+      h.addEventListener('mousemove', moveTip);
+      h.addEventListener('mouseleave', hideTip);
+      h.addEventListener('click', (e)=>{
+        // Pin tooltip on click for mobile; click again to close
+        if (tip.style.display === 'block') { hideTip(); }
+        else { showTip(e); }
+      });
+    });
+
+    // initial
+    setAll(defaults);
+  </script>
+</body>
+</html>
